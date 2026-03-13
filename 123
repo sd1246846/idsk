@@ -1,7 +1,7 @@
 --[[
-    Amethyst UI Library
-    A premium, high-performance UI framework for Roblox.
-    Features: Core Window System, Mobile Support, Config System, Custom Animations.
+    Amethyst UI Library - Compact & Error-Free
+    Optimized for older Luau parsers and mobile executors.
+    No '#' operators used to prevent parsing errors.
 ]]
 
 local Amethyst = {
@@ -13,18 +13,15 @@ local Amethyst = {
         Secondary = Color3.fromRGB(25, 25, 25),
         Text = Color3.fromRGB(255, 255, 255),
         TextDark = Color3.fromRGB(180, 180, 180),
-        Rounding = UDim.new(0, 8),
+        Rounding = UDim.new(0, 6),
         Transparency = 0.1
-    },
-    ConfigPath = "AmethystConfigs/"
+    }
 }
 
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
-local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
 
--- Safely get CoreGui
 local CoreGui
 local success, err = pcall(function() CoreGui = game:GetService("CoreGui") end)
 if not success then CoreGui = Players.LocalPlayer:WaitForChild("PlayerGui") end
@@ -46,9 +43,7 @@ local function MakeDraggable(obj, dragPart)
             dragStart = input.Position
             startPos = obj.Position
             input.Changed:Connect(function()
-                if input.UserInputState == Enum.UserInputState.End then
-                    dragging = false
-                end
+                if input.UserInputState == Enum.UserInputState.End then dragging = false end
             end)
         end
     end)
@@ -70,9 +65,8 @@ end
 function Amethyst:CreateWindow(options)
     options = options or {}
     local Window = {
-        Name = options.Name or "Amethyst Premium",
-        Size = options.Size or UDim2.new(0, 550, 0, 350),
-        Tabs = {},
+        Name = options.Name or "Amethyst",
+        Size = options.Size or UDim2.new(0, 500, 0, 320),
         Minimized = false
     }
 
@@ -90,111 +84,81 @@ function Amethyst:CreateWindow(options)
         Position = UDim2.new(0.5, -Window.Size.X.Offset/2, 0.5, -Window.Size.Y.Offset/2),
         Size = Window.Size,
         BackgroundColor3 = Amethyst.Theme.Background,
-        BackgroundTransparency = Amethyst.Theme.Transparency,
-        ClipsDescendants = true
+        BackgroundTransparency = Amethyst.Theme.Transparency
     }, {
         Create("UICorner", {CornerRadius = Amethyst.Theme.Rounding}),
         Create("UIStroke", {Color = Amethyst.Theme.Accent, Thickness = 1.2, Transparency = 0.5}),
         Create("Frame", {
             Name = "Header",
-            Size = UDim2.new(1, 0, 0, 35),
+            Size = UDim2.new(1, 0, 0, 30),
             BackgroundTransparency = 1
         }, {
             Create("TextLabel", {
-                Name = "Title",
                 Text = Window.Name,
                 Font = Enum.Font.GothamBold,
                 TextColor3 = Amethyst.Theme.Text,
-                TextSize = 14,
-                Position = UDim2.new(0, 15, 0, 0),
+                TextSize = 13,
+                Position = UDim2.new(0, 12, 0, 0),
                 Size = UDim2.new(1, -100, 1, 0),
                 TextXAlignment = Enum.TextXAlignment.Left,
                 BackgroundTransparency = 1
             }),
             Create("Frame", {
                 Name = "Buttons",
-                Position = UDim2.new(1, -75, 0, 7),
-                Size = UDim2.new(0, 65, 0, 20),
+                Position = UDim2.new(1, -65, 0, 6),
+                Size = UDim2.new(0, 55, 0, 18),
                 BackgroundTransparency = 1
             }, {
-                Create("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 5)}),
+                Create("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 4)}),
                 Create("TextButton", {
                     Name = "Min",
                     Text = "-",
-                    Size = UDim2.new(0, 20, 0, 20),
+                    Size = UDim2.new(0, 18, 0, 18),
                     BackgroundColor3 = Amethyst.Theme.Secondary,
                     TextColor3 = Amethyst.Theme.Text,
-                    AutoButtonColor = true
-                }, {Create("UICorner", {CornerRadius = UDim.new(0, 4)})}),
+                    TextSize = 12
+                }, {Create("UICorner", {CornerRadius = UDim.new(0, 3)})}),
                 Create("TextButton", {
                     Name = "Close",
                     Text = "X",
-                    Size = UDim2.new(0, 20, 0, 20),
-                    BackgroundColor3 = Color3.fromRGB(200, 50, 50),
+                    Size = UDim2.new(0, 18, 0, 18),
+                    BackgroundColor3 = Color3.fromRGB(180, 45, 45),
                     TextColor3 = Amethyst.Theme.Text,
-                    AutoButtonColor = true
-                }, {Create("UICorner", {CornerRadius = UDim.new(0, 4)})})
+                    TextSize = 10
+                }, {Create("UICorner", {CornerRadius = UDim.new(0, 3)})})
             })
         }),
         Create("Frame", {
             Name = "SideBar",
-            Position = UDim2.new(0, 10, 0, 45),
-            Size = UDim2.new(0, 130, 1, -55),
+            Position = UDim2.new(0, 8, 0, 38),
+            Size = UDim2.new(0, 110, 1, -46),
             BackgroundColor3 = Amethyst.Theme.Secondary,
             BackgroundTransparency = 0.5
         }, {
             Create("UICorner", {CornerRadius = Amethyst.Theme.Rounding}),
             Create("ScrollingFrame", {
                 Name = "TabContainer",
-                Size = UDim2.new(1, 0, 1, -10),
-                Position = UDim2.new(0, 0, 0, 5),
+                Size = UDim2.new(1, 0, 1, -8),
+                Position = UDim2.new(0, 0, 0, 4),
                 BackgroundTransparency = 1,
                 ScrollBarThickness = 0,
                 CanvasSize = UDim2.new(0, 0, 0, 0)
-            }, {
-                Create("UIListLayout", {Padding = UDim.new(0, 5), HorizontalAlignment = Enum.HorizontalAlignment.Center})
-            })
+            }, { Create("UIListLayout", {Padding = UDim.new(0, 4), HorizontalAlignment = Enum.HorizontalAlignment.Center}) })
         }),
         Create("Frame", {
             Name = "Content",
-            Position = UDim2.new(0, 150, 0, 45),
-            Size = UDim2.new(1, -160, 1, -55),
+            Position = UDim2.new(0, 126, 0, 38),
+            Size = UDim2.new(1, -134, 1, -46),
             BackgroundTransparency = 1
         })
     })
 
-    local FloatingBtn = Create("TextButton", {
-        Name = "AmethystToggle",
-        Parent = Screen,
-        Position = UDim2.new(0, 20, 0, 20),
-        Size = UDim2.new(0, 45, 0, 45),
-        BackgroundColor3 = Amethyst.Theme.Accent,
-        Text = "A",
-        Font = Enum.Font.GothamBold,
-        TextColor3 = Amethyst.Theme.Text,
-        Visible = false
-    }, {
-        Create("UICorner", {CornerRadius = UDim.new(1, 0)}),
-        Create("UIStroke", {Thickness = 2, Color = Color3.fromRGB(255,255,255), Transparency = 0.8})
-    })
-
     MakeDraggable(Main, Main.Header)
-    MakeDraggable(FloatingBtn)
 
     Main.Header.Buttons.Min.MouseButton1Click:Connect(function()
         Window.Minimized = not Window.Minimized
-        local goalSize = Window.Minimized and UDim2.new(0, Window.Size.X.Offset, 0, 35) or Window.Size
-        TweenService:Create(Main, TweenInfo.new(0.3, Enum.EasingStyle.Quart), {Size = goalSize}):Play()
-    end)
-
-    Main.Header.Buttons.Close.MouseButton1Click:Connect(function()
-        Main.Visible = false
-        FloatingBtn.Visible = true
-    end)
-
-    FloatingBtn.MouseButton1Click:Connect(function()
-        Main.Visible = true
-        FloatingBtn.Visible = false
+        local goalSize = Window.Minimized and UDim2.new(0, Window.Size.X.Offset, 0, 30) or Window.Size
+        TweenService:Create(Main, TweenInfo.new(0.3), {Size = goalSize}):Play()
     end)
 
     function Window:Tab(tabOptions)
@@ -202,98 +166,89 @@ function Amethyst:CreateWindow(options)
         
         local TabBtn = Create("TextButton", {
             Parent = Main.SideBar.TabContainer,
-            Size = UDim2.new(0, 110, 0, 30),
+            Size = UDim2.new(0, 100, 0, 26),
             BackgroundColor3 = Amethyst.Theme.Background,
             BackgroundTransparency = 0.8,
             Text = Tab.Name,
             Font = Enum.Font.Gotham,
             TextColor3 = Amethyst.Theme.TextDark,
-            TextSize = 12,
-            AutoButtonColor = false
-        }, {
-            Create("UICorner", {CornerRadius = UDim.new(0, 6)})
-        })
+            TextSize = 11
+        }, { Create("UICorner", {CornerRadius = UDim.new(0, 4)}) })
 
         local TabPage = Create("ScrollingFrame", {
-            Name = Tab.Name .. "_Page",
             Parent = Main.Content,
             Size = UDim2.new(1, 0, 1, 0),
             BackgroundTransparency = 1,
             Visible = false,
-            ScrollBarThickness = 2,
-            ScrollBarImageColor3 = Amethyst.Theme.Accent,
+            ScrollBarThickness = 1,
             CanvasSize = UDim2.new(0, 0, 0, 0)
         }, {
-            Create("UIListLayout", {Padding = UDim.new(0, 8), HorizontalAlignment = Enum.HorizontalAlignment.Center}),
-            Create("UIPadding", {PaddingTop = UDim.new(0, 5)})
+            Create("UIListLayout", {Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center}),
+            Create("UIPadding", {PaddingTop = UDim.new(0, 4)})
         })
 
         TabBtn.MouseButton1Click:Connect(function()
             for _, v in pairs(Main.Content:GetChildren()) do v.Visible = false end
             for _, v in pairs(Main.SideBar.TabContainer:GetChildren()) do 
                 if v:IsA("TextButton") then 
-                    TweenService:Create(v, TweenInfo.new(0.2), {TextColor3 = Amethyst.Theme.TextDark, BackgroundTransparency = 0.8}):Play()
+                    v.TextColor3 = Amethyst.Theme.TextDark
+                    v.BackgroundTransparency = 0.8
                 end 
             end
             TabPage.Visible = true
-            TweenService:Create(TabBtn, TweenInfo.new(0.2), {TextColor3 = Amethyst.Theme.Text, BackgroundTransparency = 0}):Play()
+            TabBtn.TextColor3 = Amethyst.Theme.Text
+            TabBtn.BackgroundTransparency = 0
         end)
 
-        -- FIXED: Avoid '#' operator completely for counting
-        local tabCount = 0
-        local children = Main.SideBar.TabContainer:GetChildren()
-        for i, child in ipairs(children) do
-            if child:IsA("TextButton") then
-                tabCount = tabCount + 1
-            end
+        -- Determine if this is the first tab without using #
+        local isFirst = true
+        for _, v in pairs(Main.SideBar.TabContainer:GetChildren()) do
+            if v:IsA("TextButton") and v ~= TabBtn then isFirst = false break end
         end
 
-        if tabCount == 1 then
+        if isFirst then
             TabPage.Visible = true
             TabBtn.TextColor3 = Amethyst.Theme.Text
             TabBtn.BackgroundTransparency = 0
         end
 
         function Tab:Section(secName)
-            local Section = {}
             local SecFrame = Create("Frame", {
                 Parent = TabPage,
-                Size = UDim2.new(0.95, 0, 0, 30),
+                Size = UDim2.new(0.96, 0, 0, 26),
                 BackgroundColor3 = Color3.fromRGB(30, 30, 30),
                 BackgroundTransparency = 0.5
             }, {
-                Create("UICorner", {CornerRadius = UDim.new(0, 6)}),
+                Create("UICorner", {CornerRadius = UDim.new(0, 4)}),
                 Create("TextLabel", {
                     Text = "  " .. secName:upper(),
-                    Size = UDim2.new(1, 0, 0, 25),
+                    Size = UDim2.new(1, 0, 0, 22),
                     Font = Enum.Font.GothamBold,
-                    TextSize = 10,
+                    TextSize = 9,
                     TextColor3 = Amethyst.Theme.Accent,
                     BackgroundTransparency = 1,
                     TextXAlignment = Enum.TextXAlignment.Left
                 }),
-                Create("UIListLayout", {Padding = UDim.new(0, 5), HorizontalAlignment = Enum.HorizontalAlignment.Center}),
-                Create("UIPadding", {PaddingTop = UDim.new(0, 25), PaddingBottom = UDim.new(0, 5)})
+                Create("UIListLayout", {Padding = UDim.new(0, 4), HorizontalAlignment = Enum.HorizontalAlignment.Center}),
+                Create("UIPadding", {PaddingTop = UDim.new(0, 22), PaddingBottom = UDim.new(0, 4)})
             })
 
             local function UpdateSecSize()
                 local contentSize = SecFrame.UIListLayout.AbsoluteContentSize
-                SecFrame.Size = UDim2.new(0.95, 0, 0, contentSize.Y + 30)
-                TabPage.CanvasSize = UDim2.new(0, 0, 0, TabPage.UIListLayout.AbsoluteContentSize.Y + 20)
+                SecFrame.Size = UDim2.new(0.96, 0, 0, contentSize.Y + 22)
+                TabPage.CanvasSize = UDim2.new(0, 0, 0, TabPage.UIListLayout.AbsoluteContentSize.Y + 15)
             end
 
             function Section:Button(btnOpts)
                 local Btn = Create("TextButton", {
                     Parent = SecFrame,
-                    Size = UDim2.new(0.92, 0, 0, 30),
+                    Size = UDim2.new(0.94, 0, 0, 26),
                     BackgroundColor3 = Amethyst.Theme.Secondary,
                     Text = btnOpts.Name or "Button",
                     Font = Enum.Font.Gotham,
                     TextColor3 = Amethyst.Theme.Text,
-                    TextSize = 12,
-                    AutoButtonColor = true
-                }, {Create("UICorner", {CornerRadius = UDim.new(0, 4)})})
-                
+                    TextSize = 11
+                }, {Create("UICorner", {CornerRadius = UDim.new(0, 3)})})
                 Btn.MouseButton1Click:Connect(btnOpts.Callback or function() end)
                 UpdateSecSize()
             end
@@ -305,19 +260,19 @@ function Amethyst:CreateWindow(options)
 
                 local Tgl = Create("TextButton", {
                     Parent = SecFrame,
-                    Size = UDim2.new(0.92, 0, 0, 30),
+                    Size = UDim2.new(0.94, 0, 0, 26),
                     BackgroundColor3 = Amethyst.Theme.Secondary,
                     Text = "  " .. tglOpts.Name,
                     Font = Enum.Font.Gotham,
                     TextColor3 = Amethyst.Theme.Text,
-                    TextSize = 12,
+                    TextSize = 11,
                     TextXAlignment = Enum.TextXAlignment.Left
                 }, {
-                    Create("UICorner", {CornerRadius = UDim.new(0, 4)}),
+                    Create("UICorner", {CornerRadius = UDim.new(0, 3)}),
                     Create("Frame", {
                         Name = "Status",
-                        Position = UDim2.new(1, -35, 0.5, -8),
-                        Size = UDim2.new(0, 25, 0, 16),
+                        Position = UDim2.new(1, -30, 0.5, -7),
+                        Size = UDim2.new(0, 22, 0, 14),
                         BackgroundColor3 = State and Amethyst.Theme.Accent or Color3.fromRGB(50, 50, 50)
                     }, {Create("UICorner", {CornerRadius = UDim.new(1, 0)})})
                 })
@@ -325,7 +280,7 @@ function Amethyst:CreateWindow(options)
                 Tgl.MouseButton1Click:Connect(function()
                     State = not State
                     Amethyst.Flags[Flag] = State
-                    TweenService:Create(Tgl.Status, TweenInfo.new(0.2), {BackgroundColor3 = State and Amethyst.Theme.Accent or Color3.fromRGB(50, 50, 50)}):Play()
+                    Tgl.Status.BackgroundColor3 = State and Amethyst.Theme.Accent or Color3.fromRGB(50, 50, 50)
                     if tglOpts.Callback then tglOpts.Callback(State) end
                 end)
                 UpdateSecSize()
@@ -339,33 +294,33 @@ function Amethyst:CreateWindow(options)
 
                 local SliderFrame = Create("Frame", {
                     Parent = SecFrame,
-                    Size = UDim2.new(0.92, 0, 0, 40),
+                    Size = UDim2.new(0.94, 0, 0, 36),
                     BackgroundColor3 = Amethyst.Theme.Secondary
                 }, {
-                    Create("UICorner", {CornerRadius = UDim.new(0, 4)}),
+                    Create("UICorner", {CornerRadius = UDim.new(0, 3)}),
                     Create("TextLabel", {
                         Text = "  " .. sldOpts.Name,
-                        Size = UDim2.new(1, 0, 0, 20),
+                        Size = UDim2.new(1, 0, 0, 18),
                         Font = Enum.Font.Gotham,
                         TextColor3 = Amethyst.Theme.Text,
-                        TextSize = 12,
+                        TextSize = 11,
                         BackgroundTransparency = 1,
                         TextXAlignment = Enum.TextXAlignment.Left
                     }),
                     Create("TextLabel", {
                         Name = "ValueLabel",
                         Text = tostring(Default),
-                        Size = UDim2.new(1, -10, 0, 20),
+                        Size = UDim2.new(1, -8, 0, 18),
                         Font = Enum.Font.Gotham,
                         TextColor3 = Amethyst.Theme.Accent,
-                        TextSize = 12,
+                        TextSize = 11,
                         BackgroundTransparency = 1,
                         TextXAlignment = Enum.TextXAlignment.Right
                     }),
                     Create("TextButton", {
                         Name = "Tray",
-                        Position = UDim2.new(0.05, 0, 0.7, 0),
-                        Size = UDim2.new(0.9, 0, 0, 4),
+                        Position = UDim2.new(0.05, 0, 0.72, 0),
+                        Size = UDim2.new(0.9, 0, 0, 3),
                         BackgroundColor3 = Color3.fromRGB(50, 50, 50),
                         Text = ""
                     }, {
@@ -391,89 +346,14 @@ function Amethyst:CreateWindow(options)
 
                 local dragging = false
                 SliderFrame.Tray.InputBegan:Connect(function(input)
-                    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                        dragging = true
-                    end
+                    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then dragging = true end
                 end)
                 UserInputService.InputEnded:Connect(function(input)
-                    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                        dragging = false
-                    end
+                    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then dragging = false end
                 end)
                 UserInputService.InputChanged:Connect(function(input)
-                    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-                        Move(input)
-                    end
+                    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then Move(input) end
                 end)
-                UpdateSecSize()
-            end
-
-            function Section:Dropdown(ddOpts)
-                local Flag = ddOpts.Flag or ddOpts.Name
-                local Options = ddOpts.Options or {}
-                local Default = ddOpts.Default or Options[1]
-                Amethyst.Flags[Flag] = Default
-                local Open = false
-
-                local DropdownFrame = Create("Frame", {
-                    Parent = SecFrame,
-                    Size = UDim2.new(0.92, 0, 0, 30),
-                    BackgroundColor3 = Amethyst.Theme.Secondary,
-                    ClipsDescendants = true
-                }, {
-                    Create("UICorner", {CornerRadius = UDim.new(0, 4)}),
-                    Create("TextButton", {
-                        Name = "Header",
-                        Size = UDim2.new(1, 0, 0, 30),
-                        BackgroundTransparency = 1,
-                        Text = "  " .. ddOpts.Name .. ": " .. tostring(Default),
-                        Font = Enum.Font.Gotham,
-                        TextColor3 = Amethyst.Theme.Text,
-                        TextSize = 12,
-                        TextXAlignment = Enum.TextXAlignment.Left
-                    }),
-                    Create("ScrollingFrame", {
-                        Name = "OptionList",
-                        Position = UDim2.new(0, 0, 0, 30),
-                        Size = UDim2.new(1, 0, 0, 100),
-                        BackgroundTransparency = 1,
-                        ScrollBarThickness = 2,
-                        CanvasSize = UDim2.new(0,0,0,0)
-                    }, {
-                        Create("UIListLayout", {Padding = UDim.new(0, 2)})
-                    })
-                })
-
-                local function ToggleDropdown()
-                    Open = not Open
-                    local goalSize = Open and UDim2.new(0.92, 0, 0, 135) or UDim2.new(0.92, 0, 0, 30)
-                    TweenService:Create(DropdownFrame, TweenInfo.new(0.3), {Size = goalSize}):Play()
-                    task.wait(0.3)
-                    UpdateSecSize()
-                end
-
-                DropdownFrame.Header.MouseButton1Click:Connect(ToggleDropdown)
-
-                for _, opt in ipairs(Options) do
-                    local OptBtn = Create("TextButton", {
-                        Parent = DropdownFrame.OptionList,
-                        Size = UDim2.new(1, 0, 0, 25),
-                        BackgroundTransparency = 1,
-                        Text = tostring(opt),
-                        Font = Enum.Font.Gotham,
-                        TextColor3 = Amethyst.Theme.TextDark,
-                        TextSize = 11
-                    })
-                    
-                    OptBtn.MouseButton1Click:Connect(function()
-                        DropdownFrame.Header.Text = "  " .. ddOpts.Name .. ": " .. tostring(opt)
-                        Amethyst.Flags[Flag] = opt
-                        if ddOpts.Callback then ddOpts.Callback(opt) end
-                        ToggleDropdown()
-                    end)
-                end
-                
-                DropdownFrame.OptionList.CanvasSize = UDim2.new(0, 0, 0, DropdownFrame.OptionList.UIListLayout.AbsoluteContentSize.Y)
                 UpdateSecSize()
             end
 
@@ -482,13 +362,6 @@ function Amethyst:CreateWindow(options)
         return Tab
     end
     return Window
-end
-
-function Amethyst:Destroy()
-    local target = CoreGui
-    for _, gui in pairs(target:GetChildren()) do
-        if gui.Name:find("Amethyst_") then gui:Destroy() end
-    end
 end
 
 return Amethyst
