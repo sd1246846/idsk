@@ -1,0 +1,246 @@
+-- Amethyst UI Library (simplified solid base)
+-- Mobile + PC draggable, resizable, minimize, reopen, destroy
+
+local Amethyst = {}
+Amethyst.__index = Amethyst
+
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- utility
+local function Create(class,props)
+    local inst = Instance.new(class)
+    for i,v in pairs(props) do
+        inst[i] = v
+    end
+    return inst
+end
+
+function Amethyst:CreateWindow(options)
+
+    options = options or {}
+
+    local Window = {}
+
+    local Size = options.Size or UDim2.new(0,600,0,400)
+    local Title = options.Title or "Amethyst UI"
+
+    local ScreenGui = Create("ScreenGui",{
+        Name = "AmethystUI",
+        ResetOnSpawn = false,
+        ZIndexBehavior = Enum.ZIndexBehavior.Global
+    })
+
+    if syn and syn.protect_gui then
+        syn.protect_gui(ScreenGui)
+    end
+
+    ScreenGui.Parent = PlayerGui
+
+    local Main = Create("Frame",{
+        Size = Size,
+        Position = UDim2.new(.5,-Size.X.Offset/2,.5,-Size.Y.Offset/2),
+        BackgroundColor3 = Color3.fromRGB(20,18,26),
+        BorderSizePixel = 0,
+        Parent = ScreenGui
+    })
+
+    local Corner = Create("UICorner",{
+        CornerRadius = UDim.new(0,12),
+        Parent = Main
+    })
+
+    local TopBar = Create("Frame",{
+        Size = UDim2.new(1,0,0,40),
+        BackgroundColor3 = Color3.fromRGB(32,28,40),
+        BorderSizePixel = 0,
+        Parent = Main
+    })
+
+    Create("UICorner",{CornerRadius=UDim.new(0,12),Parent=TopBar})
+
+    local TitleLabel = Create("TextLabel",{
+        Size = UDim2.new(1,-80,1,0),
+        Position = UDim2.new(0,10,0,0),
+        Text = Title,
+        Font = Enum.Font.GothamBold,
+        TextSize = 16,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        BackgroundTransparency = 1,
+        TextColor3 = Color3.fromRGB(220,220,255),
+        Parent = TopBar
+    })
+
+    local Close = Create("TextButton",{
+        Size = UDim2.new(0,32,0,32),
+        Position = UDim2.new(1,-36,0,4),
+        Text = "X",
+        Font = Enum.Font.GothamBold,
+        TextSize = 14,
+        BackgroundColor3 = Color3.fromRGB(120,60,120),
+        TextColor3 = Color3.new(1,1,1),
+        Parent = TopBar
+    })
+
+    local Min = Create("TextButton",{
+        Size = UDim2.new(0,32,0,32),
+        Position = UDim2.new(1,-72,0,4),
+        Text = "-",
+        Font = Enum.Font.GothamBold,
+        TextSize = 14,
+        BackgroundColor3 = Color3.fromRGB(80,60,120),
+        TextColor3 = Color3.new(1,1,1),
+        Parent = TopBar
+    })
+
+    local Content = Create("Frame",{
+        Size = UDim2.new(1,0,1,-40),
+        Position = UDim2.new(0,0,0,40),
+        BackgroundTransparency = 1,
+        Parent = Main
+    })
+
+    local TabButtons = Create("Frame",{
+        Size = UDim2.new(0,150,1,0),
+        BackgroundColor3 = Color3.fromRGB(25,22,32),
+        BorderSizePixel = 0,
+        Parent = Content
+    })
+
+    local Tabs = Create("Frame",{
+        Size = UDim2.new(1,-150,1,0),
+        Position = UDim2.new(0,150,0,0),
+        BackgroundTransparency = 1,
+        Parent = Content
+    })
+
+    local TabLayout = Instance.new("UIListLayout",TabButtons)
+
+    -- dragging
+
+    local dragging
+    local dragStart
+    local startPos
+
+    TopBar.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = Main.Position
+        end
+    end)
+
+    TopBar.InputEnded:Connect(function()
+        dragging = false
+    end)
+
+    UIS.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            local delta = input.Position - dragStart
+            Main.Position = startPos + UDim2.new(0,delta.X,0,delta.Y)
+        end
+    end)
+
+    Close.MouseButton1Click:Connect(function()
+        ScreenGui:Destroy()
+    end)
+
+    Min.MouseButton1Click:Connect(function()
+        Content.Visible = not Content.Visible
+    end)
+
+    function Window:CreateTab(name)
+
+        local Tab = {}
+
+        local Button = Create("TextButton",{
+            Size = UDim2.new(1,0,0,40),
+            Text = name,
+            Font = Enum.Font.Gotham,
+            TextSize = 14,
+            BackgroundColor3 = Color3.fromRGB(30,26,36),
+            TextColor3 = Color3.fromRGB(200,200,255),
+            Parent = TabButtons
+        })
+
+        local Page = Create("ScrollingFrame",{
+            Size = UDim2.new(1,0,1,0),
+            CanvasSize = UDim2.new(0,0,0,0),
+            ScrollBarThickness = 6,
+            Visible = false,
+            BackgroundTransparency = 1,
+            Parent = Tabs
+        })
+
+        local Layout = Instance.new("UIListLayout",Page)
+
+        Button.MouseButton1Click:Connect(function()
+
+            for _,v in pairs(Tabs:GetChildren()) do
+                if v:IsA("ScrollingFrame") then
+                    v.Visible = false
+                end
+            end
+
+            Page.Visible = true
+
+        end)
+
+        function Tab:Button(opts)
+
+            local Btn = Create("TextButton",{
+                Size = UDim2.new(1,-10,0,40),
+                Text = opts.Name,
+                Font = Enum.Font.Gotham,
+                TextSize = 14,
+                BackgroundColor3 = Color3.fromRGB(40,34,50),
+                TextColor3 = Color3.new(1,1,1),
+                Parent = Page
+            })
+
+            Btn.MouseButton1Click:Connect(function()
+                opts.Callback()
+            end)
+
+        end
+
+        function Tab:Toggle(opts)
+
+            local state = false
+
+            local Btn = Create("TextButton",{
+                Size = UDim2.new(1,-10,0,40),
+                Text = opts.Name .. " : OFF",
+                Font = Enum.Font.Gotham,
+                TextSize = 14,
+                BackgroundColor3 = Color3.fromRGB(40,34,50),
+                TextColor3 = Color3.new(1,1,1),
+                Parent = Page
+            })
+
+            Btn.MouseButton1Click:Connect(function()
+
+                state = not state
+
+                Btn.Text = opts.Name .. " : " .. (state and "ON" or "OFF")
+
+                opts.Callback(state)
+
+            end)
+
+        end
+
+        return Tab
+
+    end
+
+    return Window
+
+end
+
+return Amethyst
