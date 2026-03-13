@@ -213,6 +213,7 @@ function Amethyst:CreateWindow(options)
         end
 
         function Tab:Section(secName)
+            local Section = {}
             local SecFrame = Create("Frame", {
                 Parent = TabPage,
                 Size = UDim2.new(0.96, 0, 0, 26),
@@ -309,7 +310,7 @@ function Amethyst:CreateWindow(options)
                     }),
                     Create("TextLabel", {
                         Name = "ValueLabel",
-                        Text = tostring(Default),
+                        Text = string.format("%.0f", Default),
                         Size = UDim2.new(1, -8, 0, 18),
                         Font = Enum.Font.Gotham,
                         TextColor3 = Amethyst.Theme.Accent,
@@ -339,7 +340,7 @@ function Amethyst:CreateWindow(options)
                     local pos = math.clamp((input.Position.X - trayX) / trayWidth, 0, 1)
                     local value = math.floor(((Max - Min) * pos) + Min)
                     SliderFrame.Tray.Fill.Size = UDim2.new(pos, 0, 1, 0)
-                    SliderFrame.ValueLabel.Text = tostring(value)
+                    SliderFrame.ValueLabel.Text = string.format("%.0f", value)
                     Amethyst.Flags[Flag] = value
                     if sldOpts.Callback then sldOpts.Callback(value) end
                 end
