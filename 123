@@ -1,368 +1,263 @@
---[[
-    Amethyst UI Library - Compact & Error-Free
-    Optimized for older Luau parsers and mobile executors.
-    No '#' operators used to prevent parsing errors.
-]]
+local Kavo = {}local tween = game:GetService("TweenService")local tweeninfo = TweenInfo.newlocal input = game:GetService("UserInputService")local run = game:GetService("RunService")local Utility = {}local Objects = {}function Kavo:DraggingEnabled(frame, parent)parent = parent or framelocal dragging = false
+local dragInput, mousePos, framePos
 
-local Amethyst = {
-    Windows = {},
-    Flags = {},
-    Theme = {
-        Accent = Color3.fromRGB(168, 85, 247),
-        Background = Color3.fromRGB(15, 15, 15),
-        Secondary = Color3.fromRGB(25, 25, 25),
-        Text = Color3.fromRGB(255, 255, 255),
-        TextDark = Color3.fromRGB(180, 180, 180),
-        Rounding = UDim.new(0, 6),
-        Transparency = 0.1
-    }
-}
-
-local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
-local Players = game:GetService("Players")
-
-local CoreGui
-local success, err = pcall(function() CoreGui = game:GetService("CoreGui") end)
-if not success then CoreGui = Players.LocalPlayer:WaitForChild("PlayerGui") end
-
-local function Create(class, props, children)
-    local obj = Instance.new(class)
-    for i, v in pairs(props or {}) do obj[i] = v end
-    for i, v in pairs(children or {}) do v.Parent = obj end
-    return obj
-end
-
-local function MakeDraggable(obj, dragPart)
-    local dragging, dragInput, dragStart, startPos
-    dragPart = dragPart or obj
-
-    dragPart.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = true
-            dragStart = input.Position
-            startPos = obj.Position
-            input.Changed:Connect(function()
-                if input.UserInputState == Enum.UserInputState.End then dragging = false end
-            end)
-        end
-    end)
-
-    dragPart.InputChanged:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-            dragInput = input
-        end
-    end)
-
-    UserInputService.InputChanged:Connect(function(input)
-        if input == dragInput and dragging then
-            local delta = input.Position - dragStart
-            obj.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-        end
-    end)
-end
-
-function Amethyst:CreateWindow(options)
-    options = options or {}
-    local Window = {
-        Name = options.Name or "Amethyst",
-        Size = options.Size or UDim2.new(0, 500, 0, 320),
-        Minimized = false
-    }
-
-    local Screen = Create("ScreenGui", {
-        Name = "Amethyst_" .. Window.Name,
-        Parent = CoreGui,
-        ResetOnSpawn = false,
-        DisplayOrder = 100,
-        IgnoreGuiInset = true 
-    })
-
-    local Main = Create("Frame", {
-        Name = "Main",
-        Parent = Screen,
-        Position = UDim2.new(0.5, -Window.Size.X.Offset/2, 0.5, -Window.Size.Y.Offset/2),
-        Size = Window.Size,
-        BackgroundColor3 = Amethyst.Theme.Background,
-        BackgroundTransparency = Amethyst.Theme.Transparency
-    }, {
-        Create("UICorner", {CornerRadius = Amethyst.Theme.Rounding}),
-        Create("UIStroke", {Color = Amethyst.Theme.Accent, Thickness = 1.2, Transparency = 0.5}),
-        Create("Frame", {
-            Name = "Header",
-            Size = UDim2.new(1, 0, 0, 30),
-            BackgroundTransparency = 1
-        }, {
-            Create("TextLabel", {
-                Text = Window.Name,
-                Font = Enum.Font.GothamBold,
-                TextColor3 = Amethyst.Theme.Text,
-                TextSize = 13,
-                Position = UDim2.new(0, 12, 0, 0),
-                Size = UDim2.new(1, -100, 1, 0),
-                TextXAlignment = Enum.TextXAlignment.Left,
-                BackgroundTransparency = 1
-            }),
-            Create("Frame", {
-                Name = "Buttons",
-                Position = UDim2.new(1, -65, 0, 6),
-                Size = UDim2.new(0, 55, 0, 18),
-                BackgroundTransparency = 1
-            }, {
-                Create("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 4)}),
-                Create("TextButton", {
-                    Name = "Min",
-                    Text = "-",
-                    Size = UDim2.new(0, 18, 0, 18),
-                    BackgroundColor3 = Amethyst.Theme.Secondary,
-                    TextColor3 = Amethyst.Theme.Text,
-                    TextSize = 12
-                }, {Create("UICorner", {CornerRadius = UDim.new(0, 3)})}),
-                Create("TextButton", {
-                    Name = "Close",
-                    Text = "X",
-                    Size = UDim2.new(0, 18, 0, 18),
-                    BackgroundColor3 = Color3.fromRGB(180, 45, 45),
-                    TextColor3 = Amethyst.Theme.Text,
-                    TextSize = 10
-                }, {Create("UICorner", {CornerRadius = UDim.new(0, 3)})})
-            })
-        }),
-        Create("Frame", {
-            Name = "SideBar",
-            Position = UDim2.new(0, 8, 0, 38),
-            Size = UDim2.new(0, 110, 1, -46),
-            BackgroundColor3 = Amethyst.Theme.Secondary,
-            BackgroundTransparency = 0.5
-        }, {
-            Create("UICorner", {CornerRadius = Amethyst.Theme.Rounding}),
-            Create("ScrollingFrame", {
-                Name = "TabContainer",
-                Size = UDim2.new(1, 0, 1, -8),
-                Position = UDim2.new(0, 0, 0, 4),
-                BackgroundTransparency = 1,
-                ScrollBarThickness = 0,
-                CanvasSize = UDim2.new(0, 0, 0, 0)
-            }, { Create("UIListLayout", {Padding = UDim.new(0, 4), HorizontalAlignment = Enum.HorizontalAlignment.Center}) })
-        }),
-        Create("Frame", {
-            Name = "Content",
-            Position = UDim2.new(0, 126, 0, 38),
-            Size = UDim2.new(1, -134, 1, -46),
-            BackgroundTransparency = 1
-        })
-    })
-
-    MakeDraggable(Main, Main.Header)
-
-    Main.Header.Buttons.Min.MouseButton1Click:Connect(function()
-        Window.Minimized = not Window.Minimized
-        local goalSize = Window.Minimized and UDim2.new(0, Window.Size.X.Offset, 0, 30) or Window.Size
-        TweenService:Create(Main, TweenInfo.new(0.3), {Size = goalSize}):Play()
-    end)
-
-    function Window:Tab(tabOptions)
-        local Tab = {Name = tabOptions.Name or "Tab"}
+frame.InputBegan:Connect(function(input)
+    -- Added Touch for mobile compatibility
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        mousePos = input.Position
+        framePos = parent.Position
         
-        local TabBtn = Create("TextButton", {
-            Parent = Main.SideBar.TabContainer,
-            Size = UDim2.new(0, 100, 0, 26),
-            BackgroundColor3 = Amethyst.Theme.Background,
-            BackgroundTransparency = 0.8,
-            Text = Tab.Name,
-            Font = Enum.Font.Gotham,
-            TextColor3 = Amethyst.Theme.TextDark,
-            TextSize = 11
-        }, { Create("UICorner", {CornerRadius = UDim.new(0, 4)}) })
-
-        local TabPage = Create("ScrollingFrame", {
-            Parent = Main.Content,
-            Size = UDim2.new(1, 0, 1, 0),
-            BackgroundTransparency = 1,
-            Visible = false,
-            ScrollBarThickness = 1,
-            CanvasSize = UDim2.new(0, 0, 0, 0)
-        }, {
-            Create("UIListLayout", {Padding = UDim.new(0, 6), HorizontalAlignment = Enum.HorizontalAlignment.Center}),
-            Create("UIPadding", {PaddingTop = UDim.new(0, 4)})
-        })
-
-        TabBtn.MouseButton1Click:Connect(function()
-            for _, v in pairs(Main.Content:GetChildren()) do v.Visible = false end
-            for _, v in pairs(Main.SideBar.TabContainer:GetChildren()) do 
-                if v:IsA("TextButton") then 
-                    v.TextColor3 = Amethyst.Theme.TextDark
-                    v.BackgroundTransparency = 0.8
-                end 
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
             end
-            TabPage.Visible = true
-            TabBtn.TextColor3 = Amethyst.Theme.Text
-            TabBtn.BackgroundTransparency = 0
         end)
-
-        -- Determine if this is the first tab without using #
-        local isFirst = true
-        for _, v in pairs(Main.SideBar.TabContainer:GetChildren()) do
-            if v:IsA("TextButton") and v ~= TabBtn then isFirst = false break end
-        end
-
-        if isFirst then
-            TabPage.Visible = true
-            TabBtn.TextColor3 = Amethyst.Theme.Text
-            TabBtn.BackgroundTransparency = 0
-        end
-
-        function Tab:Section(secName)
-            local Section = {}
-            local SecFrame = Create("Frame", {
-                Parent = TabPage,
-                Size = UDim2.new(0.96, 0, 0, 26),
-                BackgroundColor3 = Color3.fromRGB(30, 30, 30),
-                BackgroundTransparency = 0.5
-            }, {
-                Create("UICorner", {CornerRadius = UDim.new(0, 4)}),
-                Create("TextLabel", {
-                    Text = "  " .. secName:upper(),
-                    Size = UDim2.new(1, 0, 0, 22),
-                    Font = Enum.Font.GothamBold,
-                    TextSize = 9,
-                    TextColor3 = Amethyst.Theme.Accent,
-                    BackgroundTransparency = 1,
-                    TextXAlignment = Enum.TextXAlignment.Left
-                }),
-                Create("UIListLayout", {Padding = UDim.new(0, 4), HorizontalAlignment = Enum.HorizontalAlignment.Center}),
-                Create("UIPadding", {PaddingTop = UDim.new(0, 22), PaddingBottom = UDim.new(0, 4)})
-            })
-
-            local function UpdateSecSize()
-                local contentSize = SecFrame.UIListLayout.AbsoluteContentSize
-                SecFrame.Size = UDim2.new(0.96, 0, 0, contentSize.Y + 22)
-                TabPage.CanvasSize = UDim2.new(0, 0, 0, TabPage.UIListLayout.AbsoluteContentSize.Y + 15)
-            end
-
-            function Section:Button(btnOpts)
-                local Btn = Create("TextButton", {
-                    Parent = SecFrame,
-                    Size = UDim2.new(0.94, 0, 0, 26),
-                    BackgroundColor3 = Amethyst.Theme.Secondary,
-                    Text = btnOpts.Name or "Button",
-                    Font = Enum.Font.Gotham,
-                    TextColor3 = Amethyst.Theme.Text,
-                    TextSize = 11
-                }, {Create("UICorner", {CornerRadius = UDim.new(0, 3)})})
-                Btn.MouseButton1Click:Connect(btnOpts.Callback or function() end)
-                UpdateSecSize()
-            end
-
-            function Section:Toggle(tglOpts)
-                local State = tglOpts.Default or false
-                local Flag = tglOpts.Flag or tglOpts.Name
-                Amethyst.Flags[Flag] = State
-
-                local Tgl = Create("TextButton", {
-                    Parent = SecFrame,
-                    Size = UDim2.new(0.94, 0, 0, 26),
-                    BackgroundColor3 = Amethyst.Theme.Secondary,
-                    Text = "  " .. tglOpts.Name,
-                    Font = Enum.Font.Gotham,
-                    TextColor3 = Amethyst.Theme.Text,
-                    TextSize = 11,
-                    TextXAlignment = Enum.TextXAlignment.Left
-                }, {
-                    Create("UICorner", {CornerRadius = UDim.new(0, 3)}),
-                    Create("Frame", {
-                        Name = "Status",
-                        Position = UDim2.new(1, -30, 0.5, -7),
-                        Size = UDim2.new(0, 22, 0, 14),
-                        BackgroundColor3 = State and Amethyst.Theme.Accent or Color3.fromRGB(50, 50, 50)
-                    }, {Create("UICorner", {CornerRadius = UDim.new(1, 0)})})
-                })
-
-                Tgl.MouseButton1Click:Connect(function()
-                    State = not State
-                    Amethyst.Flags[Flag] = State
-                    Tgl.Status.BackgroundColor3 = State and Amethyst.Theme.Accent or Color3.fromRGB(50, 50, 50)
-                    if tglOpts.Callback then tglOpts.Callback(State) end
-                end)
-                UpdateSecSize()
-            end
-
-            function Section:Slider(sldOpts)
-                local Flag = sldOpts.Flag or sldOpts.Name
-                local Min, Max = sldOpts.Min or 0, sldOpts.Max or 100
-                local Default = sldOpts.Default or Min
-                Amethyst.Flags[Flag] = Default
-
-                local SliderFrame = Create("Frame", {
-                    Parent = SecFrame,
-                    Size = UDim2.new(0.94, 0, 0, 36),
-                    BackgroundColor3 = Amethyst.Theme.Secondary
-                }, {
-                    Create("UICorner", {CornerRadius = UDim.new(0, 3)}),
-                    Create("TextLabel", {
-                        Text = "  " .. sldOpts.Name,
-                        Size = UDim2.new(1, 0, 0, 18),
-                        Font = Enum.Font.Gotham,
-                        TextColor3 = Amethyst.Theme.Text,
-                        TextSize = 11,
-                        BackgroundTransparency = 1,
-                        TextXAlignment = Enum.TextXAlignment.Left
-                    }),
-                    Create("TextLabel", {
-                        Name = "ValueLabel",
-                        Text = string.format("%.0f", Default),
-                        Size = UDim2.new(1, -8, 0, 18),
-                        Font = Enum.Font.Gotham,
-                        TextColor3 = Amethyst.Theme.Accent,
-                        TextSize = 11,
-                        BackgroundTransparency = 1,
-                        TextXAlignment = Enum.TextXAlignment.Right
-                    }),
-                    Create("TextButton", {
-                        Name = "Tray",
-                        Position = UDim2.new(0.05, 0, 0.72, 0),
-                        Size = UDim2.new(0.9, 0, 0, 3),
-                        BackgroundColor3 = Color3.fromRGB(50, 50, 50),
-                        Text = ""
-                    }, {
-                        Create("UICorner", {CornerRadius = UDim.new(1, 0)}),
-                        Create("Frame", {
-                            Name = "Fill",
-                            Size = UDim2.new((Default - Min) / (Max - Min), 0, 1, 0),
-                            BackgroundColor3 = Amethyst.Theme.Accent
-                        }, {Create("UICorner", {CornerRadius = UDim.new(1, 0)})})
-                    })
-                })
-
-                local function Move(input)
-                    local trayX = SliderFrame.Tray.AbsolutePosition.X
-                    local trayWidth = SliderFrame.Tray.AbsoluteSize.X
-                    local pos = math.clamp((input.Position.X - trayX) / trayWidth, 0, 1)
-                    local value = math.floor(((Max - Min) * pos) + Min)
-                    SliderFrame.Tray.Fill.Size = UDim2.new(pos, 0, 1, 0)
-                    SliderFrame.ValueLabel.Text = string.format("%.0f", value)
-                    Amethyst.Flags[Flag] = value
-                    if sldOpts.Callback then sldOpts.Callback(value) end
-                end
-
-                local dragging = false
-                SliderFrame.Tray.InputBegan:Connect(function(input)
-                    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then dragging = true end
-                end)
-                UserInputService.InputEnded:Connect(function(input)
-                    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then dragging = false end
-                end)
-                UserInputService.InputChanged:Connect(function(input)
-                    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then Move(input) end
-                end)
-                UpdateSecSize()
-            end
-
-            return Section
-        end
-        return Tab
     end
-    return Window
+end)
+
+frame.InputChanged:Connect(function(input)
+    -- Added TouchMoving for mobile compatibility
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+game:GetService("UserInputService").InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - mousePos
+        parent.Position = UDim2.new(framePos.X.Scale, framePos.X.Offset + delta.X, framePos.Y.Scale, framePos.Y.Offset + delta.Y)
+    end
+end)
+endfunction Utility:TweenObject(obj, properties, duration, ...)tween:Create(obj, tweeninfo(duration, ...), properties):Play()endlocal themes = {['DarkTheme'] = {['BackFrame'] = Color3.fromRGB(30, 30, 30),['SideFrame'] = Color3.fromRGB(25, 25, 25),['MainFrame'] = Color3.fromRGB(35, 35, 35),['TextColor'] = Color3.fromRGB(255, 255, 255),['SchemeColor'] = Color3.fromRGB(0, 125, 255)},['LightTheme'] = {['BackFrame'] = Color3.fromRGB(240, 240, 240),['SideFrame'] = Color3.fromRGB(230, 230, 230),['MainFrame'] = Color3.fromRGB(255, 255, 255),['TextColor'] = Color3.fromRGB(50, 50, 50),['SchemeColor'] = Color3.fromRGB(0, 125, 255)},['BloodTheme'] = {['BackFrame'] = Color3.fromRGB(20, 10, 10),['SideFrame'] = Color3.fromRGB(15, 5, 5),['MainFrame'] = Color3.fromRGB(25, 15, 15),['TextColor'] = Color3.fromRGB(255, 255, 255),['SchemeColor'] = Color3.fromRGB(200, 0, 0)},['GrapeTheme'] = {['BackFrame'] = Color3.fromRGB(20, 10, 25),['SideFrame'] = Color3.fromRGB(15, 5, 20),['MainFrame'] = Color3.fromRGB(25, 15, 30),['TextColor'] = Color3.fromRGB(255, 255, 255),['SchemeColor'] = Color3.fromRGB(150, 0, 255)},['OceanTheme'] = {['BackFrame'] = Color3.fromRGB(10, 20, 30),['SideFrame'] = Color3.fromRGB(5, 15, 25),['MainFrame'] = Color3.fromRGB(15, 25, 35),['TextColor'] = Color3.fromRGB(255, 255, 255),['SchemeColor'] = Color3.fromRGB(0, 150, 255)},['MidnightTheme'] = {['BackFrame'] = Color3.fromRGB(15, 15, 20),['SideFrame'] = Color3.fromRGB(10, 10, 15),['MainFrame'] = Color3.fromRGB(20, 20, 25),['TextColor'] = Color3.fromRGB(255, 255, 255),['SchemeColor'] = Color3.fromRGB(50, 50, 200)},['SentinelTheme'] = {['BackFrame'] = Color3.fromRGB(31, 31, 31),['SideFrame'] = Color3.fromRGB(23, 23, 23),['MainFrame'] = Color3.fromRGB(34, 34, 34),['TextColor'] = Color3.fromRGB(255, 255, 255),['SchemeColor'] = Color3.fromRGB(212, 117, 41)},['SerpentTheme'] = {['BackFrame'] = Color3.fromRGB(20, 25, 20),['SideFrame'] = Color3.fromRGB(15, 20, 15),['MainFrame'] = Color3.fromRGB(25, 30, 25),['TextColor'] = Color3.fromRGB(255, 255, 255),['SchemeColor'] = Color3.fromRGB(0, 200, 50)}}function Kavo:CreateLib(title, theme)local themeList = themes[theme] or themes['DarkTheme']local KavoGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local SideFrame = Instance.new("Frame")
+local TitleLabel = Instance.new("Label")
+local TabContainer = Instance.new("ScrollingFrame")
+local TabListLayout = Instance.new("UIListLayout")
+local MainContainer = Instance.new("Frame")
+
+KavoGui.Name = "KavoGui"
+KavoGui.Parent = game.CoreGui
+KavoGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = KavoGui
+MainFrame.BackgroundColor3 = themeList.MainFrame
+MainFrame.BorderSizePixel = 0
+MainFrame.Position = UDim2.new(0.5, -262, 0.5, -175)
+MainFrame.Size = UDim2.new(0, 525, 0, 350)
+Objects[MainFrame] = "BackgroundColor3"
+
+Kavo:DraggingEnabled(MainFrame)
+
+SideFrame.Name = "SideFrame"
+SideFrame.Parent = MainFrame
+SideFrame.BackgroundColor3 = themeList.SideFrame
+SideFrame.BorderSizePixel = 0
+SideFrame.Size = UDim2.new(0, 150, 1, 0)
+Objects[SideFrame] = "BackgroundColor3"
+
+TitleLabel.Name = "TitleLabel"
+TitleLabel.Parent = SideFrame
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Position = UDim2.new(0, 10, 0, 10)
+TitleLabel.Size = UDim2.new(1, -20, 0, 30)
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.Text = title
+TitleLabel.TextColor3 = themeList.TextColor
+TitleLabel.TextSize = 18
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+Objects[TitleLabel] = "TextColor3"
+
+TabContainer.Name = "TabContainer"
+TabContainer.Parent = SideFrame
+TabContainer.BackgroundTransparency = 1
+TabContainer.BorderSizePixel = 0
+TabContainer.Position = UDim2.new(0, 0, 0, 50)
+TabContainer.Size = UDim2.new(1, 0, 1, -50)
+TabContainer.ScrollBarThickness = 0
+
+TabListLayout.Parent = TabContainer
+TabListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+MainContainer.Name = "MainContainer"
+MainContainer.Parent = MainFrame
+MainContainer.BackgroundTransparency = 1
+MainContainer.Position = UDim2.new(0, 150, 0, 0)
+MainContainer.Size = UDim2.new(1, -150, 1, 0)
+
+local tabs = {}
+
+function tabs:CreateTab(name)
+    local TabButton = Instance.new("TextButton")
+    local PageFrame = Instance.new("ScrollingFrame")
+    local PageListLayout = Instance.new("UIListLayout")
+    
+    TabButton.Name = name.."Tab"
+    TabButton.Parent = TabContainer
+    TabButton.BackgroundColor3 = themeList.SideFrame
+    TabButton.BorderSizePixel = 0
+    TabButton.Size = UDim2.new(1, 0, 0, 35)
+    TabButton.Font = Enum.Font.Gotham
+    TabButton.Text = "  "..name
+    TabButton.TextColor3 = themeList.TextColor
+    TabButton.TextSize = 14
+    TabButton.TextXAlignment = Enum.TextXAlignment.Left
+    Objects[TabButton] = "TextColor3"
+    
+    PageFrame.Name = name.."Page"
+    PageFrame.Parent = MainContainer
+    PageFrame.BackgroundTransparency = 1
+    PageFrame.BorderSizePixel = 0
+    PageFrame.Size = UDim2.new(1, 0, 1, 0)
+    PageFrame.Visible = false
+    PageFrame.ScrollBarThickness = 2
+    
+    PageListLayout.Parent = PageFrame
+    PageListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    PageListLayout.Padding = UDim.new(0, 5)
+    
+    TabButton.MouseButton1Click:Connect(function()
+        for _, v in pairs(MainContainer:GetChildren()) do
+            if v:IsA("ScrollingFrame") then
+                v.Visible = false
+            end
+        end
+        PageFrame.Visible = true
+    end)
+    
+    local sections = {}
+    
+    function sections:CreateSection(sectionName)
+        local SectionFrame = Instance.new("Frame")
+        local SectionTitle = Instance.new("Label")
+        local SectionContainer = Instance.new("Frame")
+        local SectionListLayout = Instance.new("UIListLayout")
+        
+        SectionFrame.Name = sectionName.."Section"
+        SectionFrame.Parent = PageFrame
+        SectionFrame.BackgroundTransparency = 1
+        SectionFrame.Size = UDim2.new(1, 0, 0, 40)
+        
+        SectionTitle.Name = "SectionTitle"
+        SectionTitle.Parent = SectionFrame
+        SectionTitle.BackgroundTransparency = 1
+        SectionTitle.Position = UDim2.new(0, 10, 0, 5)
+        SectionTitle.Size = UDim2.new(1, -20, 0, 20)
+        SectionTitle.Font = Enum.Font.GothamBold
+        SectionTitle.Text = sectionName
+        SectionTitle.TextColor3 = themeList.SchemeColor
+        SectionTitle.TextSize = 14
+        SectionTitle.TextXAlignment = Enum.TextXAlignment.Left
+        
+        SectionContainer.Name = "SectionContainer"
+        SectionContainer.Parent = SectionFrame
+        SectionContainer.BackgroundTransparency = 1
+        SectionContainer.Position = UDim2.new(0, 0, 0, 30)
+        SectionContainer.Size = UDim2.new(1, 0, 1, -30)
+        
+        SectionListLayout.Parent = SectionContainer
+        SectionListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+        SectionListLayout.Padding = UDim.new(0, 5)
+        
+        local elements = {}
+        
+        function elements:CreateSlider(title, min, max, callback)
+            local SliderFrame = Instance.new("Frame")
+            local SliderTitle = Instance.new("Label")
+            local SliderMain = Instance.new("Frame")
+            local SliderBar = Instance.new("Frame")
+            local SliderDot = Instance.new("Frame")
+            local SliderValue = Instance.new("Label")
+            
+            SliderFrame.Name = title.."Slider"
+            SliderFrame.Parent = SectionContainer
+            SliderFrame.BackgroundColor3 = themeList.BackFrame
+            SliderFrame.BorderSizePixel = 0
+            SliderFrame.Size = UDim2.new(1, -20, 0, 50)
+            
+            SliderTitle.Name = "SliderTitle"
+            SliderTitle.Parent = SliderFrame
+            SliderTitle.BackgroundTransparency = 1
+            SliderTitle.Position = UDim2.new(0, 10, 0, 5)
+            SliderTitle.Size = UDim2.new(1, -60, 0, 20)
+            SliderTitle.Font = Enum.Font.Gotham
+            SliderTitle.Text = title
+            SliderTitle.TextColor3 = themeList.TextColor
+            SliderTitle.TextSize = 14
+            SliderTitle.TextXAlignment = Enum.TextXAlignment.Left
+            
+            SliderMain.Name = "SliderMain"
+            SliderMain.Parent = SliderFrame
+            SliderMain.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+            SliderMain.BorderSizePixel = 0
+            SliderMain.Position = UDim2.new(0, 10, 0, 30)
+            SliderMain.Size = UDim2.new(1, -60, 0, 6)
+            
+            SliderBar.Name = "SliderBar"
+            SliderBar.Parent = SliderMain
+            SliderBar.BackgroundColor3 = themeList.SchemeColor
+            SliderBar.BorderSizePixel = 0
+            SliderBar.Size = UDim2.new(0, 0, 1, 0)
+            
+            SliderDot.Name = "SliderDot"
+            SliderDot.Parent = SliderBar
+            SliderDot.AnchorPoint = Vector2.new(0.5, 0.5)
+            SliderDot.BackgroundColor3 = themeList.TextColor
+            SliderDot.Position = UDim2.new(1, 0, 0.5, 0)
+            SliderDot.Size = UDim2.new(0, 12, 0, 12)
+            
+            SliderValue.Name = "SliderValue"
+            SliderValue.Parent = SliderFrame
+            SliderValue.BackgroundTransparency = 1
+            SliderValue.Position = UDim2.new(1, -50, 0, 30)
+            SliderValue.Size = UDim2.new(0, 40, 0, 20)
+            SliderValue.Font = Enum.Font.Gotham
+            SliderValue.Text = tostring(min)
+            SliderValue.TextColor3 = themeList.TextColor
+            SliderValue.TextSize = 14
+            
+            local dragging = false
+
+            -- Function to update slider value based on input position
+            local function updateSlider(inputObj)
+                local relativeX = math.clamp((inputObj.Position.X - SliderMain.AbsolutePosition.X) / SliderMain.AbsoluteSize.X, 0, 1)
+                local val = math.floor(min + (max - min) * relativeX)
+                
+                SliderValue.Text = tostring(val)
+                SliderBar.Size = UDim2.new(relativeX, 0, 1, 0)
+                callback(val)
+            end
+
+            -- Mobile & PC Friendly input
+            SliderFrame.InputBegan:Connect(function(inputObj)
+                if inputObj.UserInputType == Enum.UserInputType.MouseButton1 or inputObj.UserInputType == Enum.UserInputType.Touch then
+                    dragging = true
+                    updateSlider(inputObj)
+                end
+            end)
+
+            input.InputChanged:Connect(function(inputObj)
+                if dragging and (inputObj.UserInputType == Enum.UserInputType.MouseMovement or inputObj.UserInputType == Enum.UserInputType.Touch) then
+                    updateSlider(inputObj)
+                end
+            end)
+
+            input.InputEnded:Connect(function(inputObj)
+                if inputObj.UserInputType == Enum.UserInputType.MouseButton1 or inputObj.UserInputType == Enum.UserInputType.Touch then
+                    dragging = false
+                end
+            end)
+            
+            SectionFrame.Size = UDim2.new(1, 0, 0, SectionListLayout.AbsoluteContentSize.Y + 40)
+        end
+        
+        return elements
+    end
+    
+    return sections
 end
 
-return Amethyst
+return tabs
+endreturn Kavo
